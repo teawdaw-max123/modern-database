@@ -13,6 +13,10 @@ import {
 } from "recharts";
 import { api } from "./api";
 
+// Demo mode (GitHub Pages): no backend — data lives in the browser using the
+// seed arrays below. Enabled at build time with VITE_DEMO=1.
+const DEMO = (import.meta as any).env?.VITE_DEMO === "1";
+
 // ─── Types ─────────────────────────────────────────────────────────────────
 type Status = "new" | "in_progress" | "review" | "resolved" | "closed";
 type Priority = "critical" | "high" | "medium" | "low";
@@ -1106,6 +1110,14 @@ export default function App() {
   }, []);
 
   const doLogin = async (email: string, password: string) => {
+    if (DEMO) {
+      // No backend: use the built-in seed data.
+      CURRENT_USER = USERS[0];
+      setIssues(INIT_ISSUES);
+      setNotifs(NOTIFS);
+      setLoggedIn(true);
+      return;
+    }
     try {
       setAuthError(null);
       await api.login(email, password);
@@ -1125,9 +1137,19 @@ export default function App() {
 
   const handleStatusChange = (id: string, status: Status) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, status } : i));
-    api.updateIssue(id, { status }).catch(() => {});
+    if (!DEMO) api.updateIssue(id, { status }).catch(() => {});
   };
   const handleCreate = async (data: any) => {
+    if (DEMO) {
+      const created: Issue = {
+        id: `ERR-${1050 + Math.floor(Math.random() * 900)}`,
+        status: "new", authorId: CURRENT_USER?.id ?? 1, comments: [],
+        createdAt: new Date().toISOString().slice(0, 10), ...data,
+      };
+      setIssues(prev => [created, ...prev]);
+      setShowCreate(false);
+      return;
+    }
     try {
       const created = await api.createIssue(data);
       setIssues(prev => [created, ...prev]);
@@ -1137,6 +1159,13 @@ export default function App() {
     }
   };
   const handleAddComment = async (issueId: string, text: string) => {
+    if (DEMO) {
+      const c = { id: Date.now(), userId: CURRENT_USER?.id ?? 1, text,
+                  createdAt: new Date().toLocaleString("ru-RU") };
+      setIssues(prev => prev.map(i => i.id === issueId
+        ? { ...i, comments: [...i.comments, c] } : i));
+      return;
+    }
     try {
       const c = await api.addComment(issueId, text);
       setIssues(prev => prev.map(i => i.id === issueId
