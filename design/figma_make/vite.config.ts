@@ -33,4 +33,13 @@ export default defineConfig({
 
   // File types to support raw imports. Never add .css, .tsx, or .ts files to this.
   assetsInclude: ['**/*.svg', '**/*.csv'],
+
+  server: {
+    host: true,            // слушать на всех интерфейсах (для LAN/туннеля)
+    allowedHosts: true,    // разрешить внешние домены (напр. *.trycloudflare.com)
+    proxy: {
+      // Фронт шлёт /api/* на свой origin, Vite перенаправляет на бэкенд.
+      '/api': 'http://127.0.0.1:5001',
+    },
+  },
 })

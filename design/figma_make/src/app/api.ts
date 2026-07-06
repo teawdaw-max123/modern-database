@@ -1,6 +1,8 @@
 // API client for the secure backend. Bearer-token auth stored in localStorage.
-const BASE: string =
-  (import.meta as any).env?.VITE_API_URL || "http://localhost:5001";
+// Same-origin by default: requests go to "/api/…" and Vite (dev) or the
+// reverse proxy (prod) forwards them to the backend. Works locally and through
+// a public tunnel without hardcoding the host.
+const BASE: string = (import.meta as any).env?.VITE_API_URL ?? "";
 
 let token: string | null = localStorage.getItem("tc_token");
 

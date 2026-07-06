@@ -1,0 +1,10 @@
+# Render Blueprint — one Docker web service (Flask API + built React frontend).
+# Deploy: on render.com → New → Blueprint → connect this repo.
+services:
+  - type: web
+    name: modern-database
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true

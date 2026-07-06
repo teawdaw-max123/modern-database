@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+.venv
+tools
+**/__pycache__
+*.pyc
+**/*.db
+backend/data.db
+data/
+.git
+design/figma_make.zip
+design/demo.db
+*.md

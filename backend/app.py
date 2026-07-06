@@ -10,12 +10,18 @@ import secrets
 from datetime import datetime, timezone
 from functools import wraps
 
-from flask import Flask, request, jsonify, g
+from flask import Flask, request, jsonify, g, send_from_directory, abort
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
 from werkzeug.security import generate_password_hash, check_password_hash
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# Built React frontend (served by this same app in production).
+FRONTEND_DIST = os.environ.get(
+    "FRONTEND_DIST",
+    os.path.join(BASE_DIR, "..", "design", "figma_make", "dist"),
+)
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
@@ -302,10 +308,35 @@ def health():
     return jsonify({"ok": True})
 
 
-if __name__ == "__main__":
-    from seed import seed
+# ─── Serve the built React frontend (SPA) ────────────────────────────────────
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def spa(path):
+    if path.startswith("api"):
+        abort(404)
+    target = os.path.join(FRONTEND_DIST, path)
+    if path and os.path.isfile(target):
+        return send_from_directory(FRONTEND_DIST, path)
+    index = os.path.join(FRONTEND_DIST, "index.html")
+    if os.path.isfile(index):
+        return send_from_directory(FRONTEND_DIST, "index.html")
+    return jsonify({"error": "frontend not built"}), 404
+
+
+def init_db():
     with app.app_context():
         db.create_all()
-        seed(db, User, Catalog, Tag, Issue, Comment, Notification, Audit)
+        try:
+            from seed import seed
+            seed(db, User, Catalog, Tag, Issue, Comment, Notification, Audit)
+        except Exception as e:  # pragma: no cover
+            app.logger.warning("seed skipped: %s", e)
+
+
+# Runs on import too, so gunicorn (production) also initialises the DB.
+init_db()
+
+
+if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5001"))
     app.run(host=os.environ.get("HOST", "127.0.0.1"), port=port, debug=False)
