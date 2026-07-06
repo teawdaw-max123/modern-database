@@ -1,0 +1,28 @@
+# ── Секреты и данные (НИКОГДА не публиковать) ──
+.env
+.env.*
+!.env.example
+data/secret_key
+data/ADMIN_CREDENTIALS.txt
+*.db
+data/uploads/*
+!data/uploads/.gitkeep
+design/demo.db
+
+# ── Python ──
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# ── Node / React ──
+node_modules/
+tools/
+design/figma_make/dist/
+design/figma_make/.vite/
+npm-debug.log*
+yarn-error.log*
+
+# ── Прочее ──
+.DS_Store
+design/figma_make.zip

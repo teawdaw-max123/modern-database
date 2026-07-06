@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Ошибка {{ code }}{% endblock %}
+{% block content %}
+<div class="card center" style="max-width:460px;margin:40px auto">
+  <h1>{{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="button" href="{{ url_for('tree.dashboard') }}">На главную</a>
+</div>
+{% endblock %}

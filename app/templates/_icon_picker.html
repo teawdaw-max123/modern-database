@@ -1,0 +1,12 @@
+{# Emoji icon picker. Pass `value` for the current icon (optional). #}
+<label>Иконка
+  <div class="icon-picker">
+    <input type="text" name="icon" class="icon-input" maxlength="8"
+           value="{{ value or '📁' }}" autocomplete="off">
+    <div class="icon-choices">
+      {% for e in ['📁','📂','🏭','⚙️','🔧','🔩','🛠️','📊','📈','📋','📐','🧾','🗂️','📦','🏗️','🚚','⚡','🔌','💡','🧯','🧪','🛡️','📎','⭐'] %}
+        <button type="button" class="icon-choice" data-icon="{{ e }}">{{ e }}</button>
+      {% endfor %}
+    </div>
+  </div>
+</label>

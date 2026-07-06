@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Права: {{ user.username }}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.users') }}">← Пользователи</a></nav>
+<h1>Права доступа: {{ user.username }}</h1>
+<p class="hint">Права назначаются на раздел и <strong>наследуются всеми вложенными</strong>.
+«Редактирование» и «Управление» автоматически включают «Просмотр».
+<br>Просмотр — видеть раздел и статьи. Редактирование — менять контент. Управление — добавлять/удалять подразделы и статьи.</p>
+
+{% if sections %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <table class="data perms">
+    <thead>
+      <tr><th>Раздел</th><th>Просмотр</th><th>Редактир.</th><th>Управление</th></tr>
+    </thead>
+    <tbody>
+      {% for sec in sections %}
+        {% set p = current.get(sec.id) %}
+        <tr>
+          <td style="padding-left: {{ 8 + sec.depth * 22 }}px">
+            {{ '📁' if sec.depth == 0 else '↳' }} {{ sec.name }}
+          </td>
+          <td><input type="checkbox" name="view_{{ sec.id }}" {% if p and p.can_view %}checked{% endif %}></td>
+          <td><input type="checkbox" name="edit_{{ sec.id }}" {% if p and p.can_edit %}checked{% endif %}></td>
+          <td><input type="checkbox" name="manage_{{ sec.id }}" {% if p and p.can_manage %}checked{% endif %}></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button type="submit" class="primary">Сохранить права</button>
+</form>
+{% else %}
+  <p class="muted">Сначала создайте разделы — потом можно будет назначить права.</p>
+{% endif %}
+{% endblock %}

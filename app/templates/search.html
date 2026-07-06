@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Поиск{% endblock %}
+{% block content %}
+<h1>Поиск</h1>
+
+<form class="search-page" action="{{ url_for('search.search') }}" method="get">
+  <input type="text" name="q" value="{{ query }}" placeholder="Что искать…" autofocus autocomplete="off">
+  <button type="submit" class="primary">Найти</button>
+</form>
+
+{% if query %}
+  <p class="muted">Найдено: {{ results|length }}</p>
+  {% if results %}
+    <ul class="search-results">
+      {% for art in results %}
+        <li>
+          <a href="{{ url_for('tree.view_article', article_id=art.id) }}">📄 {{ art.title }}</a>
+          <div class="path muted small">
+            {% for anc in art.section.ancestors() %}{{ anc.name }} / {% endfor %}{{ art.section.name }}
+          </div>
+          {% if art.tag_list() %}
+            <div class="tags">{% for t in art.tag_list() %}<span class="tag">#{{ t }}</span>{% endfor %}</div>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-note">Ничего не найдено.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

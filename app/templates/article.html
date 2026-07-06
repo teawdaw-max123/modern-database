@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }}{% endblock %}
+{% block content %}
+
+<nav class="breadcrumbs">
+  <a href="{{ url_for('tree.dashboard') }}">Разделы</a>
+  {% for anc in article.section.ancestors() %}
+    / <a href="{{ url_for('tree.view_section', section_id=anc.id) }}">{{ anc.name }}</a>
+  {% endfor %}
+  / <a href="{{ url_for('tree.view_section', section_id=article.section.id) }}">{{ article.section.name }}</a>
+  / <span>{{ article.title }}</span>
+</nav>
+
+<div class="page-head">
+  <h1>📄 {{ article.title }}</h1>
+  <div class="actions">
+    {% if perm.edit %}
+      <a class="button" href="{{ url_for('tree.edit_article', article_id=article.id) }}">Редактировать</a>
+    {% endif %}
+    {% if perm.manage %}
+      <form method="post" action="{{ url_for('tree.delete_article', article_id=article.id) }}"
+            onsubmit="return confirm('Удалить статью?');" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger">Удалить</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if article.tag_list() %}
+  <div class="tags">
+    {% for t in article.tag_list() %}<span class="tag">#{{ t }}</span>{% endfor %}
+  </div>
+{% endif %}
+
+{% if article.description %}
+  <div class="article-body">{{ body_html }}</div>
+{% endif %}
+
+{% set images = article.attachments | selectattr('is_image') | rejectattr('id', 'in', inline_ids) | list %}
+{% set files = article.attachments | rejectattr('is_image') | list %}
+
+{% if images %}
+  <h2>Изображения и чертежи</h2>
+  <div class="gallery">
+    {% for img in images %}
+      <a href="{{ url_for('tree.get_attachment', attachment_id=img.id) }}" target="_blank">
+        <img src="{{ url_for('tree.get_attachment', attachment_id=img.id) }}" alt="{{ img.original_name }}">
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if files %}
+  <h2>Вложения</h2>
+  <ul class="files">
+    {% for f in files %}
+      <li><a href="{{ url_for('tree.get_attachment', attachment_id=f.id) }}">📎 {{ f.original_name }}</a>
+        <span class="muted">({{ ((f.size or 0) / 1024) | round(1) }} КБ)</span></li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+<p class="muted small">Обновлено: {{ article.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+{% endblock %}

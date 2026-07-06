@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Разделы</h1>
+<p class="muted">Слева — полное дерево базы. Здесь — корневые ветки.</p>
+
+{% if roots %}
+  <div class="card-grid">
+    {% for sec in roots %}
+      <a class="folder-card" href="{{ url_for('tree.view_section', section_id=sec.id) }}">
+        <div class="fc-ico">{{ sec.icon or '📁' }}</div>
+        <div class="fc-name">{{ sec.name }}</div>
+        {% if sec.description %}<div class="fc-desc">{{ sec.description }}</div>{% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-note">Пока нет доступных разделов.</p>
+{% endif %}
+
+{% if current_user.is_admin %}
+<details class="card">
+  <summary>➕ Новая корневая ветка</summary>
+  <form method="post" action="{{ url_for('tree.create_root') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Название <input type="text" name="name" required></label>
+    {% include "_icon_picker.html" %}
+    <label>Описание (необязательно) <input type="text" name="description"></label>
+    <button type="submit" class="primary">Создать ветку</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

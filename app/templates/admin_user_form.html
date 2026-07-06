@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if user %}Изменить пользователя{% else %}Новый пользователь{% endif %}{% endblock %}
+{% block content %}
+<nav class="breadcrumbs"><a href="{{ url_for('admin.users') }}">← Пользователи</a></nav>
+<h1>{% if user %}Изменить: {{ user.username }}{% else %}Новый пользователь{% endif %}</h1>
+
+<div class="card" style="max-width:460px">
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if not user %}
+    <label>Логин
+      <input type="text" name="username" required pattern="[A-Za-z0-9_.\-]+">
+    </label>
+  {% endif %}
+  <label>Имя / ФИО
+    <input type="text" name="full_name" value="{{ user.full_name if user else '' }}">
+  </label>
+  <label>
+    {% if user %}Новый пароль (оставьте пустым, чтобы не менять){% else %}Пароль (минимум 10 символов){% endif %}
+    <input type="password" name="password" {% if not user %}required minlength="10"{% endif %}>
+  </label>
+  {% if user %}
+    <label class="checkbox">
+      <input type="checkbox" name="enabled" {% if user.enabled %}checked{% endif %}> Учётная запись активна
+    </label>
+  {% endif %}
+  <button type="submit" class="primary">Сохранить</button>
+</form>
+</div>
+<p class="hint">Логин и пароль задаёт администратор. Права на разделы настраиваются отдельно после создания.</p>
+{% endblock %}

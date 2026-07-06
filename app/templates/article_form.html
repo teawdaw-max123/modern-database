@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{% if article %}Редактирование{% else %}Новая статья{% endif %}{% endblock %}
+{% block content %}
+
+<nav class="breadcrumbs">
+  <a href="{{ url_for('tree.view_section', section_id=section.id) }}">← {{ section.name }}</a>
+</nav>
+
+<h1>{% if article %}Редактирование статьи{% else %}Новая статья{% endif %}</h1>
+
+<form method="post" enctype="multipart/form-data"
+      action="{% if article %}{{ url_for('tree.edit_article', article_id=article.id) }}{% else %}{{ url_for('tree.new_article', section_id=section.id) }}{% endif %}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Название
+    <input type="text" name="title" value="{{ article.title if article else '' }}" required>
+  </label>
+  <label>Описание / текст
+    <textarea name="description" id="article-body" rows="12">{{ article.description if article else '' }}</textarea>
+  </label>
+  {% if article and article.attachments | selectattr('is_image') | list %}
+    <p class="hint">💡 Чтобы вставить картинку в текст — поставьте курсор в нужное место и нажмите «Вставить» у изображения ниже.</p>
+  {% elif not article %}
+    <p class="hint">💡 Сначала сохраните статью с картинками — затем сможете вставлять их прямо в текст.</p>
+  {% endif %}
+  <label>Ключевые слова (через пробел или запятую)
+    <input type="text" name="tags" value="{{ article.tags if article else '' }}" placeholder="чертёж насос ревизия2024">
+  </label>
+  <label>Прикрепить файлы (изображения, чертежи, документы)
+    <input type="file" name="files" multiple>
+  </label>
+  <button type="submit" class="primary">Сохранить</button>
+</form>
+
+{% if article and article.attachments %}
+<h2>Текущие вложения</h2>
+<ul class="files">
+  {% for att in article.attachments %}
+    <li>
+      {% if att.is_image %}🖼{% else %}📎{% endif %}
+      <a href="{{ url_for('tree.get_attachment', attachment_id=att.id) }}">{{ att.original_name }}</a>
+      {% if att.is_image %}
+        <button type="button" class="linklike insert-img" data-token="[[img:{{ att.id }}]]">вставить в текст</button>
+      {% endif %}
+      <form method="post" action="{{ url_for('tree.delete_attachment', attachment_id=att.id) }}" class="inline"
+            onsubmit="return confirm('Удалить вложение?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="linklike danger">удалить</button>
+      </form>
+    </li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

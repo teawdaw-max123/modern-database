@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Пользователи</h1>
+  <a class="button primary" href="{{ url_for('admin.new_user') }}">+ Новый пользователь</a>
+</div>
+
+<table class="data">
+  <thead>
+    <tr><th>Логин</th><th>Имя</th><th>Роль</th><th>Статус</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.full_name }}</td>
+        <td>{% if u.is_admin %}<span class="badge admin">Админ</span>{% else %}Пользователь{% endif %}</td>
+        <td>{% if u.enabled %}Активен{% else %}<span class="muted">Отключён</span>{% endif %}</td>
+        <td class="row-actions">
+          {% if not u.is_admin %}
+            <a href="{{ url_for('admin.permissions', user_id=u.id) }}">Права</a>
+            <a href="{{ url_for('admin.edit_user', user_id=u.id) }}">Изменить</a>
+            <form method="post" action="{{ url_for('admin.delete_user', user_id=u.id) }}" class="inline"
+                  onsubmit="return confirm('Удалить пользователя?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="linklike danger">Удалить</button>
+            </form>
+          {% else %}
+            <span class="muted">—</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

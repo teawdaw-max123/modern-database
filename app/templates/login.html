@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+  <div class="auth-logo">🗄</div>
+  <h1>База знаний</h1>
+  <p class="muted">Вход в систему</p>
+  <form method="post" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Логин
+      <input type="text" name="username" autofocus required>
+    </label>
+    <label>Пароль
+      <input type="password" name="password" required>
+    </label>
+    <button type="submit" class="primary block">Войти</button>
+  </form>
+</div>
+{% endblock %}

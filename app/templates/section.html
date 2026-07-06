@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ section.name }}{% endblock %}
+{% block content %}
+
+<nav class="breadcrumbs">
+  <a href="{{ url_for('tree.dashboard') }}">Разделы</a>
+  {% for anc in section.ancestors() %}
+    / <a href="{{ url_for('tree.view_section', section_id=anc.id) }}">{{ anc.name }}</a>
+  {% endfor %}
+  / <span>{{ section.name }}</span>
+</nav>
+
+<div class="page-head">
+  <h1>{{ section.icon or '📁' }} {{ section.name }}</h1>
+  <div class="actions">
+    {% if perm.manage %}
+      <a class="button primary" href="{{ url_for('tree.new_article', section_id=section.id) }}">＋ Статья</a>
+    {% endif %}
+    {% if perm.manage %}
+      <form method="post" action="{{ url_for('tree.delete_section', section_id=section.id) }}"
+            onsubmit="return confirm('Удалить раздел со всем содержимым?');" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger">Удалить</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% if section.description %}<p class="muted">{{ section.description }}</p>{% endif %}
+
+{% if perm.edit %}
+<details class="card">
+  <summary>✎ Редактировать раздел</summary>
+  <form method="post" action="{{ url_for('tree.edit_section', section_id=section.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Название <input type="text" name="name" value="{{ section.name }}" required></label>
+    {% set value = section.icon or '📁' %}{% include "_icon_picker.html" %}
+    <label>Описание <input type="text" name="description" value="{{ section.description }}"></label>
+    <button type="submit" class="primary">Сохранить</button>
+  </form>
+</details>
+{% endif %}
+
+<h2>Подразделы</h2>
+{% if children %}
+  <div class="card-grid">
+    {% for c in children %}
+      <a class="folder-card" href="{{ url_for('tree.view_section', section_id=c.id) }}">
+        <div class="fc-ico">{{ c.icon or '📁' }}</div><div class="fc-name">{{ c.name }}</div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="empty-note">Нет подразделов.</p>
+{% endif %}
+
+{% if perm.manage %}
+<details class="card" id="add-sub" {% if request.args.get('add') == 'sub' %}open{% endif %}>
+  <summary>➕ Добавить подраздел</summary>
+  <form method="post" action="{{ url_for('tree.add_subsection', section_id=section.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Название <input type="text" name="name" required></label>
+    {% set value = '📁' %}{% include "_icon_picker.html" %}
+    <label>Описание <input type="text" name="description"></label>
+    <button type="submit" class="primary">Добавить</button>
+  </form>
+</details>
+{% endif %}
+
+<h2>Статьи</h2>
+{% if articles %}
+  <ul class="item-list">
+    {% for a in articles %}
+      <li><a href="{{ url_for('tree.view_article', article_id=a.id) }}"><span>📄</span>{{ a.title }}</a></li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="empty-note">Нет статей.</p>
+{% endif %}
+
+{% endblock %}
