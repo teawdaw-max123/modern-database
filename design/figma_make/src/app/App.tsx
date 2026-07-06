@@ -11,6 +11,7 @@ import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
   XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
 } from "recharts";
+import { api } from "./api";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 type Status = "new" | "in_progress" | "review" | "resolved" | "closed";
@@ -43,7 +44,9 @@ const PRIORITY_CFG: Record<Priority, { label: string; color: string }> = {
 };
 
 // ─── Mock data ─────────────────────────────────────────────────────────────
-const USERS: AppUser[] = [
+// Populated from the backend on login (see bootstrap in App).
+let CURRENT_USER: AppUser | null = null;
+let USERS: AppUser[] = [
   { id: 1, name: "Алексей Иванов",    initials: "АИ", role: "admin",    email: "a.ivanov@factory.ru",    color: "#818cf8", active: true  },
   { id: 2, name: "Мария Смирнова",    initials: "МС", role: "engineer", email: "m.smirnova@factory.ru",  color: "#34d399", active: true  },
   { id: 3, name: "Дмитрий Козлов",   initials: "ДК", role: "operator", email: "d.kozlov@factory.ru",    color: "#f59e0b", active: true  },
@@ -51,7 +54,7 @@ const USERS: AppUser[] = [
   { id: 5, name: "Николай Волков",   initials: "НВ", role: "operator", email: "n.volkov@factory.ru",    color: "#f472b6", active: false },
 ];
 
-const CATALOGS: CatalogNode[] = [
+let CATALOGS: CatalogNode[] = [
   { id: "c1", name: "Цех №1",            parentId: null },
   { id: "c2", name: "Цех №2",            parentId: null },
   { id: "c3", name: "Линия сборки А",    parentId: "c1" },
@@ -61,7 +64,7 @@ const CATALOGS: CatalogNode[] = [
   { id: "c7", name: "Склад",             parentId: null },
 ];
 
-const TAGS: AppTag[] = [
+let TAGS: AppTag[] = [
   { id: "t1", name: "Сварка",      bg: "#dbeafe", text: "#1d4ed8" },
   { id: "t2", name: "Электрика",   bg: "#fef3c7", text: "#92400e" },
   { id: "t3", name: "Механика",    bg: "#d1fae5", text: "#065f46" },
@@ -91,7 +94,7 @@ const NOTIFS = [
   { id: 5, read: true,  text: "Вам назначена проблема ERR-1037", time: "2 дня назад", icon: "assign" },
 ];
 
-const AUDIT_LOG = [
+let AUDIT_LOG = [
   { id: 1, userId: 2, action: "Статус изменён",     resource: "ERR-1042", detail: "in_progress",  time: "18.06.2024 14:02" },
   { id: 2, userId: 3, action: "Создана проблема",   resource: "ERR-1041", detail: "",              time: "17.06.2024 11:45" },
   { id: 3, userId: 4, action: "Добавлен комментарий", resource: "ERR-1040", detail: "3 слова",    time: "17.06.2024 09:15" },
@@ -298,7 +301,7 @@ function Topbar({
           )}
         </button>
         <button onClick={() => setView("profile")} className="ml-1">
-          <Avatar user={USERS[0]} size="sm" />
+          {CURRENT_USER && <Avatar user={CURRENT_USER} size="sm" />}
         </button>
       </div>
     </header>
@@ -314,7 +317,7 @@ function IssueList({
   const [statusFilter, setStatusFilter] = useState<Status | "all">("all");
   const [priorityFilter, setPriorityFilter] = useState<Priority | "all">("all");
   const filtered = issues.filter(i => {
-    if (myOnly && i.assigneeId !== 1) return false;
+    if (myOnly && i.assigneeId !== (CURRENT_USER?.id ?? -1)) return false;
     if (statusFilter !== "all" && i.status !== statusFilter) return false;
     if (priorityFilter !== "all" && i.priority !== priorityFilter) return false;
     return true;
@@ -408,11 +411,13 @@ function IssueList({
 
 // ─── Issue panel ───────────────────────────────────────────────────────────
 function IssuePanel({
-  issue, onClose, onStatusChange,
+  issue, onClose, onStatusChange, onAddComment,
 }: {
   issue: Issue; onClose: () => void; onStatusChange: (id: string, s: Status) => void;
+  onAddComment: (issueId: string, text: string) => void;
 }) {
   const [comment, setComment] = useState("");
+  const sendComment = () => { const t = comment.trim(); if (!t) return; onAddComment(issue.id, t); setComment(""); };
   const assignee = USERS.find(u => u.id === issue.assigneeId);
   const author = USERS.find(u => u.id === issue.authorId);
   const cat = CATALOGS.find(c => c.id === issue.catalogId);
@@ -488,15 +493,16 @@ function IssuePanel({
       {/* Comment input */}
       <div className="px-5 py-3 border-t border-border shrink-0">
         <div className="flex gap-2">
-          <Avatar user={USERS[0]} />
+          {CURRENT_USER && <Avatar user={CURRENT_USER} />}
           <div className="flex-1 flex items-center gap-2 bg-secondary rounded-lg px-3 py-2 border border-border focus-within:border-primary/50 transition-colors">
             <input
               value={comment}
               onChange={e => setComment(e.target.value)}
+              onKeyDown={e => { if (e.key === "Enter") sendComment(); }}
               placeholder="Добавить комментарий… @упомяните кого-то"
               className="flex-1 bg-transparent text-[13px] outline-none text-[#1a1a1a] placeholder-[#9b9a97]"
             />
-            {comment && <button className="text-primary text-[12px] font-medium shrink-0">Отправить</button>}
+            {comment && <button onClick={sendComment} className="text-primary text-[12px] font-medium shrink-0">Отправить</button>}
           </div>
         </div>
       </div>
@@ -505,7 +511,7 @@ function IssuePanel({
 }
 
 // ─── Create modal ──────────────────────────────────────────────────────────
-function CreateModal({ onClose, onCreate }: { onClose: () => void; onCreate: (issue: Issue) => void }) {
+function CreateModal({ onClose, onCreate }: { onClose: () => void; onCreate: (data: any) => void }) {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [catalogId, setCatalogId] = useState("c1");
@@ -515,14 +521,10 @@ function CreateModal({ onClose, onCreate }: { onClose: () => void; onCreate: (is
 
   const handleCreate = () => {
     if (!title.trim()) return;
-    const newIssue: Issue = {
-      id: `ERR-${1043 + Math.floor(Math.random() * 10)}`,
-      title: title.trim(), status: "new", priority, catalogId,
-      assigneeId, authorId: 1, tagIds: selectedTags,
-      createdAt: new Date().toISOString().slice(0, 10),
-      description: desc, comments: [],
-    };
-    onCreate(newIssue);
+    onCreate({
+      title: title.trim(), description: desc, catalogId, priority,
+      assigneeId, tagIds: selectedTags,
+    });
   };
 
   return (
@@ -1026,9 +1028,11 @@ function CommandPalette({ issues, onClose, onSelectIssue }: { issues: Issue[]; o
 }
 
 // ─── Login ─────────────────────────────────────────────────────────────────
-function LoginPage({ onLogin }: { onLogin: () => void }) {
+function LoginPage({ onSubmit, error }: { onSubmit: (email: string, pass: string) => void; error?: string | null }) {
   const [email, setEmail] = useState("a.ivanov@factory.ru");
-  const [pass, setPass] = useState("••••••••");
+  const [pass, setPass] = useState("demo1234");
+  const [busy, setBusy] = useState(false);
+  const submit = async () => { setBusy(true); await onSubmit(email, pass); setBusy(false); };
   return (
     <div className="min-h-screen bg-secondary flex items-center justify-center relative overflow-hidden">
       {/* Ambient blob */}
@@ -1060,12 +1064,14 @@ function LoginPage({ onLogin }: { onLogin: () => void }) {
               <div className="flex items-center gap-2 bg-secondary border border-border rounded-lg px-3 py-2.5 focus-within:border-primary/50 transition-colors">
                 <Shield size={14} className="text-[#9b9a97] shrink-0" />
                 <input type="password" value={pass} onChange={e => setPass(e.target.value)} placeholder="Введите пароль"
+                  onKeyDown={e => { if (e.key === "Enter") submit(); }}
                   className="flex-1 bg-transparent text-[13px] text-[#1a1a1a] outline-none placeholder-[#9b9a97]" />
               </div>
             </div>
           </div>
-          <button onClick={onLogin} className="w-full py-2.5 bg-primary text-white text-[14px] font-semibold rounded-lg hover:bg-indigo-600 transition-colors shadow-sm">
-            Войти
+          {error && <div className="mb-3 text-[12px] text-[#e5484d] bg-red-50 border border-red-100 rounded-lg px-3 py-2">{error}</div>}
+          <button onClick={submit} disabled={busy} className="w-full py-2.5 bg-primary text-white text-[14px] font-semibold rounded-lg hover:bg-indigo-600 transition-colors shadow-sm disabled:opacity-60">
+            {busy ? "Вход…" : "Войти"}
           </button>
           <div className="flex items-center justify-between mt-4">
             <button className="text-[12px] text-[#787774] hover:text-primary transition-colors">Забыли пароль?</button>
@@ -1080,13 +1086,14 @@ function LoginPage({ onLogin }: { onLogin: () => void }) {
 // ─── App ───────────────────────────────────────────────────────────────────
 export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [view, setView] = useState<View>("issues");
-  const [issues, setIssues] = useState<Issue[]>(INIT_ISSUES);
+  const [issues, setIssues] = useState<Issue[]>([]);
   const [selectedCatalog, setSelectedCatalog] = useState<string | null>(null);
   const [selectedIssueId, setSelectedIssueId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [showPalette, setShowPalette] = useState(false);
-  const [notifs, setNotifs] = useState(NOTIFS);
+  const [notifs, setNotifs] = useState<typeof NOTIFS>([]);
 
   const unread = notifs.filter(n => !n.read).length;
 
@@ -1098,10 +1105,46 @@ export default function App() {
     return () => window.removeEventListener("keydown", handler);
   }, []);
 
+  const doLogin = async (email: string, password: string) => {
+    try {
+      setAuthError(null);
+      await api.login(email, password);
+      const data = await api.bootstrap();
+      USERS = data.users;
+      CATALOGS = data.catalogs;
+      TAGS = data.tags;
+      AUDIT_LOG = data.audit;
+      CURRENT_USER = data.me;
+      setIssues(data.issues);
+      setNotifs(data.notifications);
+      setLoggedIn(true);
+    } catch (e: any) {
+      setAuthError(e?.message || "Не удалось войти");
+    }
+  };
+
   const handleStatusChange = (id: string, status: Status) => {
     setIssues(prev => prev.map(i => i.id === id ? { ...i, status } : i));
+    api.updateIssue(id, { status }).catch(() => {});
   };
-  const handleCreate = (issue: Issue) => { setIssues(prev => [issue, ...prev]); setShowCreate(false); };
+  const handleCreate = async (data: any) => {
+    try {
+      const created = await api.createIssue(data);
+      setIssues(prev => [created, ...prev]);
+      setShowCreate(false);
+    } catch (e: any) {
+      alert("Не удалось создать проблему: " + (e?.message || ""));
+    }
+  };
+  const handleAddComment = async (issueId: string, text: string) => {
+    try {
+      const c = await api.addComment(issueId, text);
+      setIssues(prev => prev.map(i => i.id === issueId
+        ? { ...i, comments: [...i.comments, c] } : i));
+    } catch (e: any) {
+      alert("Не удалось отправить комментарий: " + (e?.message || ""));
+    }
+  };
 
   const filteredIssues = selectedCatalog ? issues.filter(i => i.catalogId === selectedCatalog) : issues;
 
@@ -1129,7 +1172,7 @@ export default function App() {
 
   if (!loggedIn) return (
     <div className="size-full" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <LoginPage onLogin={() => setLoggedIn(true)} />
+      <LoginPage onSubmit={doLogin} error={authError} />
     </div>
   );
 
@@ -1163,7 +1206,7 @@ export default function App() {
               {view === "kanban"    && <KanbanBoard issues={issues} onStatusChange={handleStatusChange} />}
               {view === "analytics" && <Analytics issues={issues} />}
               {view === "admin"     && <AdminPanel />}
-              {view === "tags"      && <div className="flex-1 p-6"><h1 className="text-[22px] font-semibold mb-5">Управление тегами</h1><div className="space-y-2 max-w-md">{TAGS.map(tag => (<div key={tag.id} className="flex items-center gap-3 px-4 py-3 bg-white border border-border rounded-xl"><TagChip tag={tag} /><span className="text-[13px] flex-1">{tag.name}</span><span className="text-[12px] text-[#9b9a97]">{INIT_ISSUES.filter(i=>i.tagIds.includes(tag.id)).length} задач</span><button className="p-1 rounded hover:bg-secondary text-[#787774]"><Edit2 size={12}/></button><button className="p-1 rounded hover:bg-secondary text-[#9b9a97]"><Trash2 size={12}/></button></div>))}<button className="flex items-center gap-2 px-4 py-2.5 text-[13px] text-primary border-2 border-dashed border-primary/30 rounded-xl w-full hover:bg-primary/5 transition-colors"><Plus size={14}/>Создать тег</button></div></div>}
+              {view === "tags"      && <div className="flex-1 p-6"><h1 className="text-[22px] font-semibold mb-5">Управление тегами</h1><div className="space-y-2 max-w-md">{TAGS.map(tag => (<div key={tag.id} className="flex items-center gap-3 px-4 py-3 bg-white border border-border rounded-xl"><TagChip tag={tag} /><span className="text-[13px] flex-1">{tag.name}</span><span className="text-[12px] text-[#9b9a97]">{issues.filter(i=>i.tagIds.includes(tag.id)).length} задач</span><button className="p-1 rounded hover:bg-secondary text-[#787774]"><Edit2 size={12}/></button><button className="p-1 rounded hover:bg-secondary text-[#9b9a97]"><Trash2 size={12}/></button></div>))}<button className="flex items-center gap-2 px-4 py-2.5 text-[13px] text-primary border-2 border-dashed border-primary/30 rounded-xl w-full hover:bg-primary/5 transition-colors"><Plus size={14}/>Создать тег</button></div></div>}
               {view === "profile"       && <Profile />}
               {view === "notifications" && <Notifications notifs={notifs} />}
               {view === "audit"         && <AuditLog />}
@@ -1174,6 +1217,7 @@ export default function App() {
                 issue={selectedIssue}
                 onClose={() => setSelectedIssueId(null)}
                 onStatusChange={handleStatusChange}
+                onAddComment={handleAddComment}
               />
             )}
           </div>
