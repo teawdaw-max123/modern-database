@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Поймёшь ли ты слово «гражданин»?</title>
+<meta name="description" content="Как менялось значение слова «гражданин»: лента времени, результаты опроса студентов и тест на понимание слова в текстах разных эпох.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Стиль: 1X Tech — «quiet domestic cinema». Ахроматическая палитра, светлый холст,
+   тёмные «кинематографичные» главы, pill-кнопки 9999px, окна 80px, без теней. */
+:root {
+  --gallery: #F7F7F7;   /* холст, светлые секции, футер */
+  --paper: #FFFFFF;     /* поверхности, текст поверх тёмного */
+  --charcoal: #222222;  /* тёмный герой и тёмные главы */
+  --graphite: #474747;  /* основной текст, тёмные кнопки */
+  --quiet: #8F8F8F;     /* второстепенное на тёмном */
+  --steel: #808080;
+  --ink: #0A0A0A;       /* самый контрастный текст */
+  --mist: #D6D6D6;      /* приглушённые заливки */
+  --hair: #E5E5E5;      /* тонкие разделители */
+  --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --quote: "PT Serif", Georgia, serif;
+  --gutter: 32px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--gallery);
+  color: var(--graphite);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.dark :focus-visible { outline-color: var(--paper); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--gutter); }
+.narrow { max-width: 760px; margin: 0 auto; }
+[hidden] { display: none !important; }
+
+/* Типографика по ролям */
+.label {
+  font-size: 11px; font-weight: 500; line-height: 1.82; letter-spacing: .88px;
+  text-transform: uppercase; margin: 0;
+}
+.h-section {
+  font-weight: 500; font-size: clamp(34px, 7vw, 56px); line-height: 1.2; letter-spacing: 0;
+  margin: 0; color: var(--graphite); text-wrap: balance;
+}
+.body-xl { font-size: 20px; line-height: 1.3; margin: 0; text-wrap: pretty; }
+
+/* Pill-кнопки */
+.pill {
+  appearance: none; border: 0; cursor: pointer; font-family: var(--sans);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border-radius: 9999px; text-decoration: none; font-size: 16px; line-height: 1.3; font-weight: 400;
+  padding: 12px 24px;
+}
+.pill-white { background: var(--paper); color: var(--graphite); }
+.pill-white:hover { background: var(--mist); }
+.pill-dark { background: var(--graphite); color: var(--paper); }
+.pill-dark:hover { background: var(--ink); }
+.pill-bare { background: transparent; color: var(--paper); padding: 12px 8px; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.pill-bare:hover { text-decoration-thickness: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .pill, .opt { transition: background-color .2s, color .2s, border-color .2s, opacity .2s; }
+}
+
+/* Герой: тёмная «сцена» на весь экран, прозрачная навигация */
+.hero {
+  background: var(--charcoal); color: var(--paper);
+  min-height: 92svh; display: flex; flex-direction: column;
+}
+.nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 20px var(--gutter);
+}
+.nav .label { color: var(--paper); }
+.nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 40px; }
+.nav a { text-decoration: none; color: var(--paper); }
+.nav a:hover { color: var(--mist); }
+.hero-stage {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 48px var(--gutter) 72px;
+}
+.hero-stage .label { color: var(--mist); margin-bottom: 24px; }
+.hero h1 {
+  font-weight: 500; font-size: clamp(36px, 7.5vw, 56px); line-height: 1.2; margin: 0 0 24px;
+  max-width: 16ch; text-wrap: balance;
+}
+.hero .body-xl { color: var(--mist); max-width: 34em; margin: 0 auto 40px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+
+/* Секции */
+section { padding: 120px 0; }
+.intro { text-align: center; margin-bottom: 80px; }
+.intro .label { color: var(--graphite); margin-bottom: 16px; }
+.intro .body-xl { margin-top: 16px; }
+
+/* Лента времени: открытые блоки без рамок и теней */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.epoch {
+  display: grid; gap: 24px; padding: 48px 0;
+  border-top: 1px solid var(--hair);
+}
+.epoch:last-child { border-bottom: 1px solid var(--hair); }
+.idx { font-size: 56px; font-weight: 500; line-height: 1; color: var(--mist); margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.epoch.now .idx { color: var(--graphite); }
+.epoch .period { color: var(--graphite); }
+.meaning { font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--ink); margin: 0 0 24px; text-wrap: balance; }
+.quotes { display: grid; gap: 24px; margin-bottom: 24px; }
+.quotes .label { color: var(--graphite); margin-bottom: 8px; }
+blockquote { margin: 0; font-family: var(--quote); font-size: 20px; line-height: 1.45; color: var(--ink); }
+cite { display: block; font-style: normal; font-family: var(--sans); font-size: 14px; line-height: 1.4; color: var(--graphite); margin-top: 8px; }
+.comment { background: var(--paper); padding: 24px; font-size: 16px; line-height: 1.6; color: var(--graphite); }
+.comment .label { color: var(--ink); margin-bottom: 8px; }
+.comment p { margin: 0; }
+
+/* Тёмная глава: опрос */
+.dark { background: var(--charcoal); color: var(--paper); }
+.dark .h-section { color: var(--paper); }
+.dark .intro .label { color: var(--mist); }
+.dark .intro .body-xl { color: var(--mist); }
+.stats { display: grid; gap: 56px 40px; }
+.stat .big { font-size: clamp(56px, 10vw, 88px); font-weight: 500; line-height: 1; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
+.stat p { margin: 0; }
+.stat .what { font-size: 20px; line-height: 1.3; color: var(--paper); }
+.stat .note { font-size: 14px; line-height: 1.5; color: var(--mist); margin-top: 16px; padding-top: 16px; border-top: 1px solid #3A3A3A; }
+
+/* Тест в «окне» с радиусом 80px */
+.window {
+  background: var(--paper); border-radius: clamp(32px, 8vw, 80px);
+  padding: clamp(32px, 7vw, 80px) clamp(22px, 7vw, 96px);
+}
+.progress { display: flex; gap: 6px; margin: 0 0 40px; }
+.progress span { flex: 1; height: 4px; border-radius: 9999px; background: var(--hair); }
+.progress span.done { background: var(--graphite); }
+.progress span.cur { background: var(--ink); }
+.qcount { color: var(--graphite); margin-bottom: 16px; }
+.qtext { font-family: var(--quote); font-size: clamp(22px, 3.6vw, 28px); line-height: 1.4; color: var(--ink); margin: 0 0 8px; text-wrap: pretty; }
+.qsrc { font-size: 14px; color: var(--graphite); margin: 0 0 32px; }
+.qask { font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 16px; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  font-family: var(--sans); font-size: 16px; line-height: 1.35; font-weight: 400; color: var(--ink);
+  background: var(--gallery); border: 1px solid var(--hair); border-radius: 9999px;
+  padding: 14px 24px; cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--graphite); }
+.opt:disabled { cursor: default; }
+.opt .mark { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--steel); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; line-height: 1; }
+.opt.right { background: var(--graphite); border-color: var(--graphite); color: var(--paper); }
+.opt.right .mark { border-color: var(--paper); background: var(--paper); color: var(--graphite); }
+.opt.wrong { background: transparent; border-color: var(--graphite); color: var(--graphite); }
+.opt.wrong span:last-child { text-decoration: line-through; text-decoration-thickness: 1px; }
+.opt.wrong .mark { border-color: var(--graphite); }
+.opt.dim { opacity: .45; }
+.feedback { margin-top: 24px; padding: 20px 24px; background: var(--gallery); font-size: 16px; line-height: 1.55; }
+.feedback p { margin: 0; }
+.feedback b { color: var(--ink); }
+.qnav { margin-top: 32px; display: flex; justify-content: flex-end; }
+.score { font-size: clamp(64px, 12vw, 104px); font-weight: 500; line-height: 1; color: var(--ink); margin: 0 0 24px; font-variant-numeric: tabular-nums; }
+.verdict { font-size: 20px; line-height: 1.4; color: var(--graphite); margin: 0; max-width: 36em; }
+.result .qnav { justify-content: flex-start; }
+
+/* Источники */
+#istochniki { padding-top: 0; }
+.sources { margin: 0; padding-left: 22px; font-size: 14px; line-height: 1.5; color: var(--graphite); columns: 1; }
+.sources li { margin-bottom: 10px; break-inside: avoid; }
+
+/* Футер */
+footer { padding: 40px var(--gutter) 48px; border-top: 1px solid var(--hair); }
+footer .inner { max-width: 1120px; margin: 0 auto; display: grid; gap: 12px; font-size: 14px; line-height: 1.5; color: var(--graphite); }
+footer b { color: var(--ink); font-weight: 700; }
+
+@media (min-width: 820px) {
+  .epoch { grid-template-columns: 220px 1fr; gap: 40px; }
+  .quotes { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .sources { columns: 2; column-gap: 48px; }
+  footer .inner { grid-template-columns: 1fr auto; align-items: end; }
+}
+@media (max-width: 640px) {
+  :root { --gutter: 16px; }
+  .nav ul { display: none; }
+  section { padding: 80px 0; }
+  .intro { margin-bottom: 48px; text-align: left; }
+  .hero-stage { align-items: flex-start; text-align: left; }
+  .hero .body-xl { margin-left: 0; }
+  .hero-actions { justify-content: flex-start; }
+  .opt { border-radius: 28px; padding: 14px 18px; }
+  .comment { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <nav class="nav" aria-label="Разделы">
+    <span class="label">РАНХиГС · ИГСУ</span>
+    <ul class="label">
+      <li><a href="#lenta">Лента времени</a></li>
+      <li><a href="#opros">Опрос</a></li>
+      <li><a href="#test">Тест</a></li>
+      <li><a href="#istochniki">Источники</a></li>
+    </ul>
+  </nav>
+  <div class="hero-stage">
+    <p class="label">«Слово в языке, культуре и жизни»</p>
+    <h1>Поймёшь ли ты слово «гражданин»?</h1>
+    <p class="body-xl">У этого слова несколько значений, и новые не всегда вытесняли старые: часто они жили рядом. Пройдите по ленте времени, а потом проверьте, узнаете ли значение слова в текстах разных эпох.</p>
+    <div class="hero-actions">
+      <a class="pill pill-white" href="#test">Пройти тест</a>
+      <a class="pill pill-bare" href="#lenta">Смотреть ленту времени</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section id="lenta">
+    <div class="wrap">
+      <div class="intro narrow">
+        <p class="label">Четыре значения</p>
+        <h2 class="h-section">Лента времени</h2>
+        <p class="body-xl">Значения слова «гражданин» по тому времени, когда они засвидетельствованы в изученных источниках. Это не смена одного смысла другим: старые значения встречаются и позже. В каждом блоке — толкование, датированная цитата, источник и наш комментарий.</p>
+      </div>
+
+      <ol class="timeline">
+        <li class="epoch">
+          <div>
+            <p class="idx" aria-hidden="true">01</p>
+            <p class="label period">XVIII век · словарная справка</p>
+          </div>
+          <article>
+            <h3 class="meaning">Житель города</h3>
+            <div class="quotes">
+              <div>
+                <p class="label">Словарь XVIII века</p>
+                <blockquote>«Городской житель, обитатель»<cite>Словарь Академии Российской, ч. II (1790), статья в гнезде «Градъ»: других значений ещё нет</cite></blockquote>
+              </div>
+              <div>
+                <p class="label">Словарь XIX века</p>
+                <blockquote>«Городской житель, горожанин, посадский»<cite>В. И. Даль, Толковый словарь (1863–1866): это значение ещё стоит первым</cite></blockquote>
+              </div>
+            </div>
+            <div class="comment">
+              <p class="label">Наш комментарий</p>
+              <p>«Гражданин» — от «град», как «горожанин» — от «город». В старых текстах это часто просто житель города. Это значение не исчезло: в современном четырёхтомном словаре оно стоит с пометой «устар.», а в нашей подборке из Национального корпуса нашлось в газете 2004 года: «гражданам Перми и Пермской области было предоставлено 67 квартир».</p>
+            </div>
+          </article>
+        </li>
+
+        <li class="epoch">
+          <div>
+            <p class="idx" aria-hidden="true">02</p>
+            <p class="label period">XIX век</p>
+          </div>
+          <article>
+            <h3 class="meaning">Человек, который служит обществу</h3>
+            <div class="quotes">
+              <div>
+                <p class="label">Словарь</p>
+                <blockquote>«Человек, подчиняющий свои личные интересы общественным, служащий родине, народу» — с пометой «высок.»<cite>Словарь русского языка в 4 т. (МАС), 4-е изд., 1999; пример в статье — строка Некрасова</cite></blockquote>
+              </div>
+              <div>
+                <p class="label">Поэзия</p>
+                <blockquote>«Поэтом можешь ты не быть, / Но гражданином быть обязан»<cite>Н. А. Некрасов, «Поэт и гражданин» (1856)</cite></blockquote>
+              </div>
+            </div>
+            <div class="comment">
+              <p class="label">Наш комментарий</p>
+              <p>В этих стихах «гражданин» значит человек долга, которому небезразлична судьба общества. О паспорте здесь речи нет. Так же у Рылеева («Гражданин», 1824): «сан гражданина» — высокое звание. Помета «высок.» показывает, что словарь связывает это значение с торжественным стилем. Но уже в прозе того же века этот пафос обыгрывают: у Чехова («Мститель», 1887) герой готовится к бытовой мести «как гражданин и честный человек».</p>
+            </div>
+          </article>
+        </li>
+
+        <li class="epoch">
+          <div>
+            <p class="idx" aria-hidden="true">03</p>
+            <p class="label period">1917–1991</p>
+          </div>
+          <article>
+            <h3 class="meaning">Официальное обращение</h3>
+            <div class="quotes">
+              <div>
+                <p class="label">Словарь</p>
+                <blockquote>«Взрослый человек, мужчина»; «формула обращения к мужчине» — с пометой «нов.»<cite>Толковый словарь под ред. Д. Н. Ушакова (1935–1940)</cite></blockquote>
+              </div>
+              <div>
+                <p class="label">Пример</p>
+                <blockquote>«В чём дело, гражданин?»<cite>В. В. Маяковский, «Баня» (1929), пример из МАС</cite></blockquote>
+              </div>
+            </div>
+            <div class="comment">
+              <p class="label">Наш комментарий</p>
+              <p>Помета «нов.» показывает, что в 1930-е это было свежее употребление. Тот же словарь сохраняет и другие значения, так что они живут рядом. После революции «гражданин» стал обращением к незнакомому человеку. Звучит официально и с дистанцией, отсюда «Гражданин, пройдёмте!».</p>
+            </div>
+          </article>
+        </li>
+
+        <li class="epoch now">
+          <div>
+            <p class="idx" aria-hidden="true">04</p>
+            <p class="label period">Сегодня</p>
+          </div>
+          <article>
+            <h3 class="meaning">Член государства с правами и обязанностями</h3>
+            <div class="quotes">
+              <div>
+                <p class="label">Словарь</p>
+                <blockquote>«Лицо, принадлежащее к постоянному населению данного государства, пользующееся его защитой и наделённое совокупностью прав и обязанностей»<cite>С. И. Ожегов, Н. Ю. Шведова, Толковый словарь, значение 1</cite></blockquote>
+              </div>
+              <div>
+                <p class="label">Закон</p>
+                <blockquote>«Каждый гражданин Российской Федерации обладает на её территории всеми правами и свободами…»<cite>Конституция РФ, ст. 6</cite></blockquote>
+              </div>
+            </div>
+            <div class="comment">
+              <p class="label">Наш комментарий</p>
+              <p>В документах это правовой статус; в нашей подборке текстов 1992–2025 годов так слово употреблено в 14 случаях из 20. Но и сегодня в выражениях вроде «гражданская позиция» живёт общественно-нравственный смысл.</p>
+            </div>
+          </article>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="opros" class="dark">
+    <div class="wrap">
+      <div class="intro narrow">
+        <p class="label">Ноябрь 2026 · 35 студентов</p>
+        <h2 class="h-section">Что показал наш опрос</h2>
+        <p class="body-xl">35 студентов (26 из них — первокурсники) объясняли, что значит слово «гражданин» в предложениях из текстов разных эпох. Выводы относятся к этой группе и этим заданиям.</p>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <p class="big">91%</p>
+          <p class="what">выбрали верное значение в строке Некрасова «…но гражданином быть обязан»</p>
+          <p class="note">Но своими словами полностью объяснили её 63%: выбрать легче, чем объяснить</p>
+        </div>
+        <div class="stat">
+          <p class="big">77%</p>
+          <p class="what">верно поняли «сан гражданина» у Рылеева — это самое трудное задание</p>
+          <p class="note">Мешает не правовое значение, а старые слова: пятеро решили, что это «вежливое обращение». В целом правовое значение узнают в 90,5% случаев, общественно-нравственное — в 86,7%</p>
+        </div>
+        <div class="stat">
+          <p class="big">14</p>
+          <p class="what">из 20 контекстов НКРЯ за 1992–2025 годы дают правовое значение (в нашей подборке)</p>
+          <p class="note">Для сравнения: в 1800–1916 — 7 из 20, столько же «житель города» (7)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="wrap">
+      <div class="intro narrow">
+        <p class="label">Восемь заданий</p>
+        <h2 class="h-section">Тест: поймёшь ли ты слово?</h2>
+        <p class="body-xl">По два задания на каждое значение. Выберите, что значит слово «гражданин» в каждом.</p>
+      </div>
+
+      <div class="window" id="quiz">
+        <div class="progress" id="progress" aria-hidden="true"></div>
+
+        <div id="qbox">
+          <p class="label qcount" id="qcount"></p>
+          <p class="qtext" id="qtext"></p>
+          <p class="qsrc" id="qsrc"></p>
+          <p class="qask">Что здесь значит «гражданин»?</p>
+          <div class="opts" id="opts" role="group" aria-label="Варианты ответа"></div>
+          <div class="feedback" id="feedback" hidden aria-live="polite"><p id="fbtext"></p></div>
+          <div class="qnav"><button class="pill pill-dark" id="next" type="button" hidden>Следующий вопрос</button></div>
+        </div>
+
+        <div class="result" id="result" hidden aria-live="polite">
+          <p class="label qcount">Ваш результат</p>
+          <p class="score" id="score"></p>
+          <p class="verdict" id="verdict"></p>
+          <div class="qnav"><button class="pill pill-dark" id="again" type="button">Пройти ещё раз</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="istochniki">
+    <div class="wrap">
+      <div class="intro narrow">
+        <p class="label">Литература и материалы</p>
+        <h2 class="h-section">Источники</h2>
+      </div>
+      <ol class="sources">
+        <li>Словарь Академии Российской. Ч. II. СПб., 1790. Стб. 302–303.</li>
+        <li>Даль В. И. Толковый словарь живого великорусского языка. 1863–1866.</li>
+        <li>Толковый словарь русского языка : в 4 т. / под ред. Д. Н. Ушакова. 1935–1940.</li>
+        <li>Ожегов С. И., Шведова Н. Ю. Толковый словарь русского языка. 4-е изд., доп. М., 1999.</li>
+        <li>Словарь русского языка : в 4 т. / под ред. А. П. Евгеньевой (МАС). 4-е изд. 1999.</li>
+        <li>Иркова А. В. Предъюридические и юридические смыслы лексемы «гражданин» в общественно-политическом дискурсе // Сибирский филологический журнал. 2019. № 3. С. 215–224.</li>
+        <li>Дуринова Г. В. Слово как объект исторической семантики: гражданин и общество в русском языке второй половины XVIII – первой трети XIX в. : автореф. дис. … канд. филол. наук. М., 2015.</li>
+        <li>Захарова О. В. Гражданин Достоевский: идея, концепция, концепт // Неизвестный Достоевский. 2024. Т. 11, № 3. С. 118–132.</li>
+        <li>Конституция Российской Федерации.</li>
+        <li>Национальный корпус русского языка: ruscorpora.ru. Наша подборка — 60 контекстов, по 20 за 1800–1916, 1917–1991 и 1992–2025 годы (отбор 26.11.2026).</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <div><b>Кондрашов Богдан, Смыслов Алексей</b> · группа ОБ-26-7, «Внутренняя политика и лидерство», ИГСУ РАНХиГС</div>
+    <div class="label">Преподаватель: Сорокин Андрей Александрович · 2026</div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var Q = [
+    {
+      text: "«Поэтом можешь ты не быть, но гражданином быть обязан»",
+      src: "Н. А. Некрасов, 1856",
+      opts: ["Человек с паспортом страны", "Человек, который служит обществу", "Житель города"],
+      right: 1,
+      why: "Некрасов говорит о долге перед обществом. Слова «быть обязан» здесь про гражданскую позицию, а не про документы."
+    },
+    {
+      text: "«Гражданин — городской житель, горожанин, посадский»",
+      src: "Словарь В. И. Даля, 1863–1866",
+      opts: ["Житель города", "Человек, который служит обществу", "Форма обращения"],
+      right: 0,
+      why: "Это старое значение: «гражданин» образовано от «град» и стоит в одном ряду с «горожанином»."
+    },
+    {
+      text: "«В чём дело, гражданин?»",
+      src: "В. В. Маяковский, «Баня», 1929",
+      opts: ["Житель города", "Член государства с правами", "Форма обращения к незнакомому человеку"],
+      right: 2,
+      why: "После 1917 года «гражданин» стал официальным обращением вместо «господина». Так обращаются к человеку, имени которого не знают."
+    },
+    {
+      text: "«Каждый гражданин Российской Федерации обладает на её территории всеми правами и свободами…»",
+      src: "Конституция РФ, ст. 6",
+      opts: ["Член государства с правами и обязанностями", "Человек, который служит обществу", "Форма обращения"],
+      right: 0,
+      why: "Это современное правовое значение: гражданин связан с государством правами и обязанностями."
+    },
+    {
+      text: "«Я ль буду в роковое время позорить гражданина сан?»",
+      src: "К. Ф. Рылеев, «Гражданин», 1824",
+      opts: ["Член государства с правами", "Человек, который служит обществу", "Житель города"],
+      right: 1,
+      why: "У Рылеева «сан гражданина» — высокое звание человека, который не может остаться в стороне, когда решается судьба страны."
+    },
+    {
+      text: "«Гражданин, пройдёмте!»",
+      src: "Типичная фраза советского времени",
+      opts: ["Человек, который служит обществу", "Форма официального обращения", "Житель города"],
+      right: 1,
+      why: "Так обращались к незнакомому человеку в официальной ситуации, например милиционер. Обращение звучит строго и с дистанцией."
+    },
+    {
+      text: "«Защита Отечества является долгом и обязанностью гражданина Российской Федерации»",
+      src: "Конституция РФ, ст. 59",
+      opts: ["Житель города", "Форма обращения", "Член государства с правами и обязанностями"],
+      right: 2,
+      why: "Слово «долг» может навести на мысль о нравственном значении, но в законе речь о юридической обязанности члена государства."
+    },
+    {
+      text: "Слова «гражданин» и «горожанин» — родственники: первое происходит от «град», второе от «город»",
+      src: "Этимология слова",
+      opts: ["Житель города", "Член государства с правами", "Форма обращения"],
+      right: 0,
+      why: "Исходное значение слова связано с городом: «град» — старославянская форма слова «город». В словаре Даля это значение стоит первым."
+    }
+  ];
+
+  var i = 0, score = 0;
+  var el = function (id) { return document.getElementById(id); };
+  var progress = el("progress"), opts = el("opts"), fb = el("feedback"), fbtext = el("fbtext"), next = el("next");
+
+  function drawProgress() {
+    progress.innerHTML = "";
+    for (var k = 0; k < Q.length; k++) {
+      var s = document.createElement("span");
+      if (k < i) s.className = "done"; else if (k === i) s.className = "cur";
+      progress.appendChild(s);
+    }
+  }
+
+  function show() {
+    var q = Q[i];
+    el("qbox").hidden = false; el("result").hidden = true;
+    el("qcount").textContent = "Вопрос " + (i + 1) + " из " + Q.length;
+    el("qtext").textContent = q.text;
+    el("qsrc").textContent = q.src;
+    opts.innerHTML = ""; fb.hidden = true; next.hidden = true;
+    q.opts.forEach(function (t, k) {
+      var b = document.createElement("button");
+      b.className = "opt"; b.type = "button"; b.id = "opt-" + i + "-" + k;
+      var m = document.createElement("span"); m.className = "mark"; m.setAttribute("aria-hidden", "true");
+      var l = document.createElement("span"); l.textContent = t;
+      b.appendChild(m); b.appendChild(l);
+      b.addEventListener("click", function () { answer(k); });
+      opts.appendChild(b);
+    });
+    drawProgress();
+  }
+
+  function answer(k) {
+    var q = Q[i], buttons = opts.querySelectorAll(".opt");
+    buttons.forEach(function (b, n) {
+      b.disabled = true;
+      var m = b.querySelector(".mark");
+      if (n === q.right) { b.classList.add("right"); m.textContent = "✓"; }
+      else if (n === k) { b.classList.add("wrong"); m.textContent = "✕"; }
+      else b.classList.add("dim");
+    });
+    var ok = k === q.right;
+    if (ok) score++;
+    fbtext.innerHTML = "<b>" + (ok ? "Верно." : "Не совсем.") + "</b> " + q.why;
+    fb.hidden = false;
+    next.textContent = i < Q.length - 1 ? "Следующий вопрос" : "Узнать результат";
+    next.hidden = false;
+    next.focus();
+  }
+
+  next.addEventListener("click", function () {
+    i++;
+    if (i < Q.length) { show(); } else { finish(); }
+  });
+
+  function finish() {
+    el("qbox").hidden = true; el("result").hidden = false;
+    progress.querySelectorAll("span").forEach(function (s) { s.className = "done"; });
+    el("score").textContent = score + " из " + Q.length;
+    var v;
+    if (score === Q.length) v = "Отлично: вы читаете слово «гражданин» так, как его понимали в каждую эпоху.";
+    else if (score >= 5) v = "Хороший результат. Чаще всего путают значение XIX века: у поэтов это человек долга, а не владелец паспорта.";
+    else v = "Старые тексты читать непросто: мешают и новое значение слова, и устаревшая лексика, и сложный синтаксис. Посмотрите ленту времени выше и попробуйте ещё раз.";
+    el("verdict").textContent = v;
+    el("again").focus();
+  }
+
+  el("again").addEventListener("click", function () { i = 0; score = 0; show(); el("quiz").scrollIntoView({ block: "start" }); });
+
+  show();
+})();
+</script>
+</body>
+</html>

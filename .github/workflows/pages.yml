@@ -1,4 +1,4 @@
-name: Deploy demo to GitHub Pages
+name: Deploy site to GitHub Pages
 
 on:
   push:
@@ -29,11 +29,17 @@ jobs:
         working-directory: design/figma_make
         env:
           VITE_DEMO: "1"
-        run: npm run build -- --base=/modern-database/
+        run: npm run build -- --base=/modern-database/demo/
+      # Main page: the static site in site/; the React demo lives under /demo/
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -R site/. _site/
+          cp -R design/figma_make/dist _site/demo
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: design/figma_make/dist
+          path: _site
 
   deploy:
     needs: build
